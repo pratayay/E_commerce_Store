@@ -1,0 +1,69 @@
+{% load static %}
+{% if cart_items %}
+    {% for item in cart_items %}
+    <div class="bg-white rounded-xl shadow-sm p-6 mb-4 flex gap-4">
+            <div class="w-24 h-24 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
+                {% if item.product.image %}
+                <img src="{{ item.product.image.url }}" alt="{{ item.product.title }}" class="w-full h-full object-cover">
+                {% else %}
+                <div class="w-full h-full flex items-center justify-center text-gray-400">
+                    <i class="fas fa-image"></i>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="flex-1">
+                <h3 class="font-semibold text-lg">
+                    <a href="{% url 'product_detail' item.product.slug %}" class="hover:text-primary-600">
+                        {{ item.product.title }}
+                    </a>
+                </h3>
+                <p class="text-gray-500 text-sm">{{ item.product.collection.title }}</p>
+                
+                <div class="mt-2">
+                    <span class="font-bold text-lg">${{ item.unit_price|default:item.product.unit_price }}</span>
+                </div>
+            </div>
+            
+            <div class="flex flex-col items-end justify-between">
+                <button hx-post="{% url 'remove_from_cart' item.id %}"
+                        hx-target="#cart-section"
+                        hx-swap="outerHTML"
+                        hx-confirm="Remove this item from cart?"
+                        class="text-gray-400 hover:text-red-500">
+                    <i class="fas fa-trash"></i>
+                </button>
+                
+                <div class="flex items-center gap-2">
+                    <button hx-post="{% url 'update_cart' item.id %}"
+                            hx-vals='{"quantity": {{ item.quantity|add:"-1" }}}'
+                            hx-target="#cart-section"
+                            hx-swap="outerHTML"
+                            {% if item.quantity <= 1 %}disabled{% endif %}
+                            class="w-8 h-8 border rounded hover:bg-gray-100 {% if item.quantity <= 1 %}opacity-50 cursor-not-allowed{% endif %}">
+                        <i class="fas fa-minus text-xs"></i>
+                    </button>
+                    
+                    <span class="w-8 text-center font-medium">{{ item.quantity }}</span>
+                    
+                    <button hx-post="{% url 'update_cart' item.id %}"
+                            hx-vals='{"quantity": {{ item.quantity|add:"1" }}}'
+                            hx-target="#cart-section"
+                            hx-swap="outerHTML"
+                            {% if item.quantity >= item.product.inventory %}disabled{% endif %}
+                            class="w-8 h-8 border rounded hover:bg-gray-100 {% if item.quantity >= item.product.inventory %}opacity-50 cursor-not-allowed{% endif %}">
+                        <i class="fas fa-plus text-xs"></i>
+                    </button>
+                </div>
+                
+                <span class="font-bold">${{ item.subtotal }}</span>
+            </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="text-center py-16 bg-white rounded-xl">
+        <i class="fas fa-shopping-cart text-6xl text-gray-300 mb-4"></i>
+        <h2 class="text-xl font-semibold text-gray-700">Your cart is empty</h2>
+        <a href="{% url 'products' %}" class="btn-primary mt-4 inline-block">Start Shopping</a>
+    </div>
+{% endif %}

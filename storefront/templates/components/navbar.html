@@ -1,0 +1,80 @@
+<nav class="bg-white shadow-md sticky top-0 z-50">
+    <div class="container mx-auto px-4">
+        <div class="flex justify-between items-center h-16">
+            <a href="{% url 'home' %}" class="flex items-center gap-2">
+                <i class="fas fa-store text-primary-600 text-2xl"></i>
+                <span class="text-xl font-bold text-gray-800">Storefront</span>
+            </a>
+            
+            <div class="hidden md:flex items-center gap-6">
+                <a href="{% url 'products' %}" class="text-gray-600 hover:text-primary-600 transition">Products</a>
+                <a href="{% url 'collections' %}" class="text-gray-600 hover:text-primary-600 transition">Categories</a>
+                
+                <div x-data="{ searchOpen: false }" class="relative">
+                    <button @click="searchOpen = !searchOpen" class="text-gray-600 hover:text-primary-600 transition">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    <div x-show="searchOpen" 
+                         @click.away="searchOpen = false"
+                         x-transition
+                         class="absolute right-0 mt-2 w-64 bg-white rounded-lg shadow-lg p-4">
+                        <form action="{% url 'products' %}" method="get">
+                            <input type="text" 
+                                   name="q" 
+                                   placeholder="Search products..." 
+                                   class="input-field">
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                {% if user.is_authenticated %}
+                <div x-data="{ dropdown: false }" class="relative">
+                    <button @click="dropdown = !dropdown" class="flex items-center gap-2 text-gray-600 hover:text-primary-600">
+                        <i class="fas fa-user"></i>
+                        <span class="hidden md:inline">{{ user.username }}</span>
+                    </button>
+                    <div x-show="dropdown"
+                         @click.away="dropdown = false"
+                         x-transition
+                         class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2">
+                        <a href="{% url 'profile' %}" class="block px-4 py-2 hover:bg-gray-100">Profile</a>
+                        <a href="{% url 'wishlist' %}" class="block px-4 py-2 hover:bg-gray-100">Wishlist</a>
+                        <a href="{% url 'orders' %}" class="block px-4 py-2 hover:bg-gray-100">My Orders</a>
+                        <hr class="my-2">
+                        <a href="{% url 'logout' %}" class="block px-4 py-2 hover:bg-gray-100">Logout</a>
+                    </div>
+                </div>
+                {% else %}
+                <a href="{% url 'login' %}" class="text-gray-600 hover:text-primary-600">Login</a>
+                <a href="{% url 'register' %}" class="btn-primary">Register</a>
+                {% endif %}
+                
+                <a href="{% url 'cart' %}" class="relative text-gray-600 hover:text-primary-600">
+                    <i class="fas fa-shopping-cart text-xl"></i>
+                    <span id="cart-count-badge" 
+                          hx-get="{% url 'cart_count' %}"
+                          hx-trigger="cart-updated from:body"
+                          hx-swap="innerHTML"
+                          class="absolute -top-2 -right-2 bg-primary-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                        {{ cart_count }}
+                    </span>
+                </a>
+                
+                <button @click="mobileMenu = !mobileMenu" class="md:hidden text-gray-600">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div x-show="mobileMenu" x-transition class="md:hidden pb-4">
+            <form action="{% url 'products' %}" method="get" class="mb-4">
+                <input type="text" name="q" placeholder="Search products..." class="input-field">
+            </form>
+            <a href="{% url 'products' %}" class="block py-2 text-gray-600">Products</a>
+            <a href="{% url 'collections' %}" class="block py-2 text-gray-600">Categories</a>
+            <a href="{% url 'wishlist' %}" class="block py-2 text-gray-600">Wishlist</a>
+        </div>
+    </div>
+</nav>

@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Order Confirmed - Storefront{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto text-center py-12">
+    <div class="bg-white rounded-xl shadow-sm p-8">
+        <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+            <i class="fas fa-check text-4xl text-green-600"></i>
+        </div>
+        
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">Thank You!</h1>
+        <p class="text-gray-600 mb-6">Your order has been placed successfully.</p>
+        
+        <div class="bg-gray-50 rounded-lg p-4 mb-6">
+            <p class="text-sm text-gray-500">Order ID</p>
+            <p class="font-mono font-bold text-lg">{{ order.uid }}</p>
+        </div>
+        
+        <div class="border-t pt-6 mb-6">
+            <h3 class="font-semibold mb-4">Order Details</h3>
+            <div class="space-y-3 text-left">
+                {% for item in order_items %}
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-600">{{ item.product.title }} x {{ item.quantity }}</span>
+                    <span class="font-medium">${{ item.subtotal }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="flex gap-4">
+            <a href="{% url 'products' %}" class="flex-1 btn-secondary py-3">
+                Continue Shopping
+            </a>
+            <a href="{% url 'orders' %}" class="flex-1 btn-primary py-3">
+                View All Orders
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

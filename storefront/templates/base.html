@@ -1,0 +1,49 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>{% block title %}Storefront{% endblock %}</title>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.13.3"></script>
+    <link href="{% static 'css/output.css' %}" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-gray-50 min-h-screen" x-data="{ mobileMenu: false }">
+    
+    {% include 'components/navbar.html' %}
+    
+    {% if messages %}
+    <div class="container mx-auto px-4 mt-4" x-data="{ toasts: [] }">
+        {% for message in messages %}
+        <div x-data="{ show: true }" 
+             x-show="show"
+             x-init="setTimeout(() => show = false, 4000)"
+             class="toast-enter bg-{{ message.tags }}-100 border-l-4 border-{{ message.tags }}-500 text-{{ message.tags }}-700 p-4 mb-2 rounded-lg shadow-lg flex items-center gap-3">
+            <span>{{ message }}</span>
+            <button @click="show = false" class="ml-auto">&times;</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <main class="container mx-auto px-4 py-6">
+        {% block content %}{% endblock %}
+    </main>
+    
+    {% include 'components/footer.html' %}
+    
+    <script>
+        document.body.addEventListener('htmx:configRequest', function (event) {
+            var token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+            if (token) {
+                event.detail.headers['X-CSRFToken'] = token;
+            }
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

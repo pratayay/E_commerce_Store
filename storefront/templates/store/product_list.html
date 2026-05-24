@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}Products - Storefront{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900">Products</h1>
+    <p class="text-gray-600 mt-2">Browse our collection of {{ products.paginator.count }} products</p>
+</div>
+
+<div class="flex flex-col lg:flex-row gap-8">
+    <aside class="lg:w-64 flex-shrink-0">
+        <div class="bg-white rounded-xl shadow-sm p-6 sticky top-24">
+            <h2 class="font-semibold text-lg mb-4">Filters</h2>
+            
+            <form id="filter-form" method="get" action="{% url 'products' %}">
+                {% if request.GET.q %}
+                <input type="hidden" name="q" value="{{ request.GET.q }}">
+                {% endif %}
+                
+                <div class="mb-6">
+                    <h3 class="font-medium mb-3">Categories</h3>
+                    <div class="space-y-2">
+                        <a href="{% url 'products' %}{% if request.GET.q %}?q={{ request.GET.q }}{% endif %}" 
+                           class="block py-1 px-2 rounded {% if not request.GET.collection %}bg-primary-50 text-primary-700{% endif %}">
+                            All Products
+                        </a>
+                        {% for collection in collections %}
+                        <a href="{% url 'products' %}?collection={{ collection.id }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" 
+                           class="block py-1 px-2 rounded {% if request.GET.collection == collection.id|stringformat:'s' %}bg-primary-50 text-primary-700{% endif %} hover:bg-gray-100">
+                            {{ collection.title }}
+                            <span class="text-gray-400 text-sm">({{ collection.product_set.count }})</span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <div class="mb-6">
+                    <h3 class="font-medium mb-3">Price Range</h3>
+                    <div class="space-y-2">
+                        <label class="flex items-center">
+                            <input type="radio" name="price" value="0-50" class="mr-2" 
+                                   {% if request.GET.price == '0-50' %}checked{% endif %}>
+                            Under $50
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="price" value="50-100" class="mr-2"
+                                   {% if request.GET.price == '50-100' %}checked{% endif %}>
+                            $50 - $100
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="price" value="100-500" class="mr-2"
+                                   {% if request.GET.price == '100-500' %}checked{% endif %}>
+                            $100 - $500
+                        </label>
+                        <label class="flex items-center">
+                            <input type="radio" name="price" value="500+" class="mr-2"
+                                   {% if request.GET.price == '500+' %}checked{% endif %}>
+                            $500+
+                        </label>
+                    </div>
+                </div>
+                
+                <button type="submit" class="w-full btn-secondary">Apply Filters</button>
+                <a href="{% url 'products' %}" class="block text-center mt-2 text-sm text-gray-500 hover:text-gray-700">Clear Filters</a>
+            </form>
+        </div>
+    </aside>
+    
+    <div class="flex-1">
+        <div class="flex justify-between items-center mb-6">
+            <p class="text-gray-600">
+                {% if products.has_other_pages %}
+                Showing {{ products.start_index }} - {{ products.end_index }} of {{ products.paginator.count }}
+                {% else %}
+                {{ products.paginator.count }} products
+                {% endif %}
+            </p>
+            
+            <form method="get" class="flex items-center gap-2">
+                {% if request.GET.collection %}
+                <input type="hidden" name="collection" value="{{ request.GET.collection }}">
+                {% endif %}
+                {% if request.GET.q %}
+                <input type="hidden" name="q" value="{{ request.GET.q }}">
+                {% endif %}
+                {% if request.GET.price %}
+                <input type="hidden" name="price" value="{{ request.GET.price }}">
+                {% endif %}
+                <select name="sort" onchange="this.form.submit()" class="input-field w-auto">
+                    <option value="">Sort by</option>
+                    <option value="price_asc" {% if request.GET.sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                    <option value="price_desc" {% if request.GET.sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                    <option value="newest" {% if request.GET.sort == 'newest' %}selected{% endif %}>Newest First</option>
+                    <option value="name" {% if request.GET.sort == 'name' %}selected{% endif %}>Name: A-Z</option>
+                </select>
+            </form>
+        </div>
+        
+        {% if products %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {% for product in products %}
+            {% include 'components/product_card.html' %}
+            {% endfor %}
+        </div>
+        
+        {% if products.has_other_pages %}
+        <div class="flex justify-center mt-8 gap-2">
+            {% if products.has_previous %}
+            <a href="?page={{ products.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.collection %}&collection={{ request.GET.collection }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}" 
+               class="px-4 py-2 border rounded-lg hover:bg-gray-100">
+                <i class="fas fa-chevron-left"></i>
+            </a>
+            {% endif %}
+            
+            {% for num in products.paginator.page_range %}
+            {% if products.number == num %}
+            <span class="px-4 py-2 bg-primary-600 text-white rounded-lg">{{ num }}</span>
+            {% elif num > products.number|add:'-3' and num < products.number|add:'3' %}
+            <a href="?page={{ num }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.collection %}&collection={{ request.GET.collection }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}" 
+               class="px-4 py-2 border rounded-lg hover:bg-gray-100">{{ num }}</a>
+            {% endif %}
+            {% endfor %}
+            
+            {% if products.has_next %}
+            <a href="?page={{ products.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.collection %}&collection={{ request.GET.collection }}{% endif %}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}" 
+               class="px-4 py-2 border rounded-lg hover:bg-gray-100">
+                <i class="fas fa-chevron-right"></i>
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        {% else %}
+        <div class="text-center py-12 bg-white rounded-xl">
+            <i class="fas fa-search text-6xl text-gray-300 mb-4"></i>
+            <h3 class="text-xl font-semibold text-gray-700">No products found</h3>
+            <p class="text-gray-500 mt-2">Try adjusting your search or filters</p>
+            <a href="{% url 'products' %}" class="btn-primary mt-4 inline-block">View All Products</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

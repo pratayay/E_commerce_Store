@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - Storefront{% endblock %}
+
+{% block content %}
+<section class="relative overflow-hidden rounded-[2rem] bg-slate-950 text-white shadow-2xl">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(56,189,248,0.18),_transparent_34%),radial-gradient(circle_at_bottom_right,_rgba(249,115,22,0.2),_transparent_30%),linear-gradient(135deg,_rgba(15,23,42,0.98),_rgba(30,41,59,0.94))]"></div>
+    <div class="absolute -left-16 top-12 h-52 w-52 rounded-full border border-white/10"></div>
+    <div class="absolute bottom-6 right-10 h-32 w-32 rounded-full bg-cyan-400/10 blur-2xl"></div>
+
+    <div class="relative grid min-h-[720px] grid-cols-1 lg:grid-cols-[1.15fr_0.85fr]">
+        <div class="hidden lg:flex flex-col justify-between p-10 xl:p-14">
+            <div>
+                <div class="inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-slate-200 backdrop-blur">
+                    <i class="fas fa-store text-cyan-300"></i>
+                    Curated finds for modern living
+                </div>
+                <h1 class="mt-8 max-w-xl text-5xl font-black leading-tight text-white xl:text-6xl">
+                    Sign in and pick up exactly where you left off.
+                </h1>
+                <p class="mt-6 max-w-lg text-lg leading-8 text-slate-300">
+                    Access your cart, saved wishlist, order history, and a storefront designed around smooth browsing.
+                </p>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-3">
+                <div class="rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur">
+                    <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-400/15 text-cyan-300">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <h2 class="font-semibold">Fast checkout</h2>
+                    <p class="mt-2 text-sm leading-6 text-slate-300">Your cart and account details stay ready for the next order.</p>
+                </div>
+                <div class="rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur">
+                    <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-400/15 text-orange-300">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <h2 class="font-semibold">Saved picks</h2>
+                    <p class="mt-2 text-sm leading-6 text-slate-300">Jump back into products you bookmarked for later.</p>
+                </div>
+                <div class="rounded-3xl border border-white/10 bg-white/5 p-5 backdrop-blur">
+                    <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-400/15 text-emerald-300">
+                        <i class="fas fa-box-open"></i>
+                    </div>
+                    <h2 class="font-semibold">Order tracking</h2>
+                    <p class="mt-2 text-sm leading-6 text-slate-300">Review your previous purchases in one clean place.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-center px-5 py-8 sm:px-8 lg:px-10">
+            <div class="w-full max-w-xl rounded-[2rem] border border-white/10 bg-white text-slate-900 shadow-2xl">
+                <div class="border-b border-slate-200 px-6 py-6 sm:px-8">
+                    <div class="flex items-center gap-4">
+                        <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-900 text-white shadow-lg shadow-slate-900/20">
+                            <i class="fas fa-user-check text-lg"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-700">Member Access</p>
+                            <h2 class="mt-1 text-3xl font-black tracking-tight">Welcome back</h2>
+                            <p class="mt-2 text-sm text-slate-500">Sign in to continue shopping, manage orders, and view your saved items.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="px-6 py-6 sm:px-8 sm:py-8">
+                    <form method="POST" class="space-y-5">
+                        {% csrf_token %}
+
+                        <div>
+                            <label class="mb-2 block text-sm font-semibold text-slate-700">Username</label>
+                            <div class="relative">
+                                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400">
+                                    <i class="fas fa-at"></i>
+                                </span>
+                                <input type="text" name="username" required class="input-field pl-11" placeholder="Enter your username">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="mb-2 block text-sm font-semibold text-slate-700">Password</label>
+                            <div class="relative">
+                                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400">
+                                    <i class="fas fa-lock"></i>
+                                </span>
+                                <input type="password" name="password" required class="input-field pl-11" placeholder="Enter your password">
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-4 rounded-2xl bg-slate-50 px-4 py-3">
+                            <label class="flex items-center gap-3 text-sm text-slate-600">
+                                <input type="checkbox" name="remember" class="rounded border-slate-300 text-cyan-600 focus:ring-cyan-500">
+                                Keep me signed in
+                            </label>
+                            <span class="text-xs font-medium uppercase tracking-[0.22em] text-slate-400">Secure session</span>
+                        </div>
+
+                        <button type="submit" class="w-full rounded-2xl bg-slate-950 px-5 py-4 text-sm font-semibold uppercase tracking-[0.24em] text-white transition hover:-translate-y-0.5 hover:bg-slate-800">
+                            Sign In
+                        </button>
+                    </form>
+
+                    <div class="mt-6 grid gap-3 rounded-3xl bg-slate-50 p-5 sm:grid-cols-2">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">New here?</p>
+                            <p class="mt-2 text-sm leading-6 text-slate-600">Create an account to save your wishlist, profile, and order history.</p>
+                        </div>
+                        <div class="flex items-center sm:justify-end">
+                            <a href="{% url 'register' %}" class="inline-flex items-center gap-2 rounded-2xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-800 transition hover:border-slate-900 hover:bg-white">
+                                Create account
+                                <i class="fas fa-arrow-right text-xs"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

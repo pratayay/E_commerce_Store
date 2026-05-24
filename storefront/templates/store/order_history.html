@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}My Orders - Storefront{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900">My Orders</h1>
+    <p class="text-gray-600 mt-2">Track and manage your orders</p>
+</div>
+
+{% if orders %}
+<div class="space-y-4">
+    {% for order in orders %}
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+        <div class="p-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <p class="text-sm text-gray-500">Order ID</p>
+                    <p class="font-mono font-bold">{{ order.uid }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Date</p>
+                    <p class="font-medium">{{ order.placed_at|date:"M d, Y" }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Status</p>
+                    <span class="badge {% if order.payment_status == 'C' %}bg-green-100 text-green-700{% elif order.payment_status == 'P' %}bg-yellow-100 text-yellow-700{% else %}bg-red-100 text-red-700{% endif %}">
+                        {{ order.get_payment_status_display }}
+                    </span>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Total</p>
+                    <p class="font-bold text-lg">
+                        ${{ order.total|floatformat:2 }}
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="border-t px-6 py-4 bg-gray-50">
+            <button class="text-primary-600 hover:text-primary-700 font-medium text-sm" 
+                    onclick="this.nextElementSibling.classList.toggle('hidden')">
+                View Order Details
+            </button>
+            <div class="hidden mt-4">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="text-left text-gray-500">
+                            <th class="pb-2">Product</th>
+                            <th class="pb-2">Quantity</th>
+                            <th class="pb-2 text-right">Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in order.orderitem_set.all %}
+                        <tr class="border-t">
+                            <td class="py-2">{{ item.product.title }}</td>
+                            <td class="py-2">{{ item.quantity }}</td>
+                            <td class="py-2 text-right">${{ item.subtotal }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-16 bg-white rounded-xl">
+    <i class="fas fa-shopping-bag text-8xl text-gray-300 mb-6"></i>
+    <h2 class="text-2xl font-semibold text-gray-700">No orders yet</h2>
+    <p class="text-gray-500 mt-2 mb-6">Start shopping to see your orders here</p>
+    <a href="{% url 'products' %}" class="btn-primary inline-block">
+        Start Shopping
+    </a>
+</div>
+{% endif %}
+{% endblock %}

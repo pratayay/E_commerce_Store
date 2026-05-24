@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout - Storefront{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900">Checkout</h1>
+    <p class="text-gray-600 mt-2">Complete your order</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div class="lg:col-span-2">
+        <form method="POST" class="bg-white rounded-xl shadow-sm p-6">
+            {% csrf_token %}
+            
+            <h2 class="text-xl font-bold mb-6">Contact Information</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">First Name</label>
+                    <input type="text" name="first_name" required class="input-field" placeholder="John" value="{{ customer.first_name|default:user.first_name }}">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
+                    <input type="text" name="last_name" required class="input-field" placeholder="Doe" value="{{ customer.last_name|default:user.last_name }}">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input type="email" name="email" required class="input-field" placeholder="john@example.com" value="{{ user.email }}" {% if user.email %}readonly{% endif %}>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                    <input type="tel" name="phone" required class="input-field" placeholder="+91 1234567890" value="{{ customer.phone|default:'' }}">
+                </div>
+            </div>
+            
+            <h2 class="text-xl font-bold mb-6 mt-8">Shipping Address</h2>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Street Address</label>
+                    <input type="text" name="address" required class="input-field" placeholder="123 Main Street" value="{{ address.street|default:'' }}">
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">City</label>
+                        <input type="text" name="city" required class="input-field" placeholder="Mumbai" value="{{ address.city|default:'' }}">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">State</label>
+                        <input type="text" name="state" required class="input-field" placeholder="Maharashtra" value="{{ address.state|default:'' }}">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">ZIP Code</label>
+                        <input type="text" name="zip_code" required class="input-field" placeholder="400001" value="{{ address.zip_code|default:'' }}">
+                    </div>
+                </div>
+            </div>
+            
+            <h2 class="text-xl font-bold mb-6 mt-8">Payment Method</h2>
+            <div class="bg-gray-50 rounded-lg p-4 mb-6">
+                <label class="flex items-center gap-3 cursor-pointer">
+                    <input type="radio" name="payment" value="cod" checked class="w-4 h-4 text-primary-600">
+                    <i class="fas fa-money-bill-wave text-green-600"></i>
+                    <span>Cash on Delivery (COD)</span>
+                </label>
+            </div>
+            
+            <button type="submit" class="w-full btn-primary py-4 text-lg">
+                <i class="fas fa-lock mr-2"></i>
+                Place Order
+            </button>
+        </form>
+    </div>
+    
+    <div class="lg:col-span-1">
+        <div class="bg-white rounded-xl shadow-sm p-6 sticky top-24">
+            <h2 class="text-xl font-bold mb-4">Order Summary</h2>
+            
+            <div class="space-y-4 max-h-80 overflow-y-auto mb-6">
+                {% for item in cart_items %}
+                <div class="flex gap-3">
+                    <div class="w-16 h-16 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
+                        {% if item.product.image %}
+                        <img src="{{ item.product.image.url }}" alt="{{ item.product.title }}" class="w-full h-full object-cover">
+                        {% endif %}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h4 class="font-medium text-sm truncate">{{ item.product.title }}</h4>
+                        <p class="text-gray-500 text-sm">Qty: {{ item.quantity }}</p>
+                        <p class="font-bold text-sm">${{ item.subtotal }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="border-t pt-4 space-y-2">
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-600">Subtotal</span>
+                    <span>${{ cart_total }}</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-600">Shipping</span>
+                    <span class="text-green-600">Free</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-600">Tax</span>
+                    <span>$0.00</span>
+                </div>
+                <div class="border-t pt-2 flex justify-between font-bold text-lg">
+                    <span>Total</span>
+                    <span>${{ cart_total }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.title }} - Storefront{% endblock %}
+
+{% block content %}
+<nav class="mb-6">
+    <ol class="flex items-center gap-2 text-sm">
+        <li><a href="{% url 'home' %}" class="text-gray-500 hover:text-primary-600">Home</a></li>
+        <li><i class="fas fa-chevron-right text-gray-400 text-xs"></i></li>
+        <li><a href="{% url 'products' %}" class="text-gray-500 hover:text-primary-600">Products</a></li>
+        <li><i class="fas fa-chevron-right text-gray-400 text-xs"></i></li>
+        <li><a href="{% url 'products' %}?collection={{ product.collection.id }}" class="text-gray-500 hover:text-primary-600">{{ product.collection.title }}</a></li>
+        <li><i class="fas fa-chevron-right text-gray-400 text-xs"></i></li>
+        <li class="text-gray-900 font-medium">{{ product.title|truncatechars:30 }}</li>
+    </ol>
+</nav>
+
+<div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 p-6 lg:p-8">
+        <div class="aspect-square bg-gray-100 rounded-xl overflow-hidden">
+            {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.title }}" class="w-full h-full object-cover">
+            {% else %}
+            <div class="w-full h-full flex items-center justify-center text-gray-400">
+                <i class="fas fa-image text-8xl"></i>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="flex flex-col">
+            <span class="text-sm text-primary-600 font-medium mb-2">{{ product.collection.title }}</span>
+            <h1 class="text-3xl font-bold text-gray-900 mb-4">{{ product.title }}</h1>
+            
+            <div class="flex items-center gap-4 mb-6">
+                <div class="flex items-center gap-1">
+                    <i class="fas fa-star text-yellow-400"></i>
+                    <i class="fas fa-star text-yellow-400"></i>
+                    <i class="fas fa-star text-yellow-400"></i>
+                    <i class="fas fa-star text-yellow-400"></i>
+                    <i class="fas fa-star-half-alt text-yellow-400"></i>
+                </div>
+                <span class="text-gray-500">(4.5)</span>
+            </div>
+            
+            <div class="mb-6">
+                <span class="text-4xl font-bold text-gray-900">${{ product.unit_price }}</span>
+                {% if product.promotions.exists %}
+                <span class="ml-3 text-xl text-gray-400 line-through">${{ product.unit_price }}</span>
+                <span class="ml-2 badge bg-red-100 text-red-600">-{{ product.promotions.first.discount }}%</span>
+                {% endif %}
+            </div>
+            
+            <p class="text-gray-600 mb-6">{{ product.description|truncatechars:200 }}</p>
+            
+            <div class="flex items-center gap-4 mb-6">
+                <span class="text-sm text-gray-500">SKU: {{ product.slug|upper }}</span>
+                <span class="text-sm {% if product.inventory > 10 %}text-green-600{% elif product.inventory > 0 %}text-yellow-600{% else %}text-red-600{% endif %}">
+                    {% if product.inventory > 10 %}
+                    <i class="fas fa-check-circle mr-1"></i>In Stock
+                    {% elif product.inventory > 0 %}
+                    <i class="fas fa-exclamation-circle mr-1"></i>Only {{ product.inventory }} left
+                    {% else %}
+                    <i class="fas fa-times-circle mr-1"></i>Out of Stock
+                    {% endif %}
+                </span>
+            </div>
+            
+            <div x-data="{ quantity: 1 }">
+                <div class="flex items-center gap-4 mb-8">
+                    <span class="text-gray-600">Quantity:</span>
+                    <div class="flex items-center border rounded-lg">
+                        <button type="button" @click="quantity > 1 && quantity--" class="px-3 py-2 hover:bg-gray-100">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <input type="number" x-ref="quantityInput" x-model="quantity" min="1" max="{{ product.inventory }}" class="w-16 text-center border-x py-2">
+                        <button type="button" @click="quantity < {{ product.inventory }} && quantity++" class="px-3 py-2 hover:bg-gray-100">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+            
+                <div class="flex gap-4">
+                {% if product.inventory > 0 %}
+                <form hx-post="{% url 'add_to_cart' product.id %}"
+                      hx-target="#cart-count-badge"
+                      hx-swap="innerHTML"
+                      class="flex-1">
+                    <input type="hidden" name="quantity" :value="quantity">
+                    <button type="submit" class="w-full btn-primary py-4 text-lg flex items-center justify-center gap-2">
+                        <i class="fas fa-cart-plus"></i>
+                        Add to Cart
+                    </button>
+                </form>
+                {% else %}
+                <button disabled class="flex-1 bg-gray-300 text-gray-500 py-4 text-lg rounded-lg cursor-not-allowed">
+                    Out of Stock
+                </button>
+                {% endif %}
+                <form method="post" action="{% url 'toggle_wishlist' product.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="px-4 py-4 border rounded-lg hover:bg-gray-50 text-gray-600 {% if is_in_wishlist %}text-red-500 border-red-200 bg-red-50{% endif %}">
+                        <i class="{% if is_in_wishlist %}fas{% else %}far{% endif %} fa-heart text-xl"></i>
+                    </button>
+                </form>
+                </div>
+            </div>
+            
+            <div class="mt-8 pt-6 border-t">
+                <div class="flex items-center gap-4 text-sm text-gray-600">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-truck"></i>
+                        <span>Free shipping over $100</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-undo"></i>
+                        <span>30-day returns</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-8">
+    <h2 class="text-2xl font-bold text-gray-900 mb-6">You May Also Like</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {% for related in related_products %}
+        {% include 'components/product_card.html' with product=related %}
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
